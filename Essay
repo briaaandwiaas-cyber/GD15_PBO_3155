@@ -1,0 +1,13 @@
+Essay :
+
+1. Pemrograman defensif wajib diterapkan sebelum pengurangan saldo karena sifat JavaScript yang dynamically typed rentan terhadap konversi tipe otomatis (type coercion).
+Tanpa validasi tipe data dan angka positif di awal, input non-numerik dapat merusak data menjadi NaN,
+sedangkan input bernilai negatif (misalnya -100000) justru akan menambah saldo secara tidak sah akibat operasi saldo - (-nominalTarik). Sementara itu,
+penggunaan Custom Exception seperti SaldoTidakCukupError yang dicek dengan instanceof memudahkan pemisahan antara kesalahan aturan bisnis (saldo kurang) dengan kesalahan validasi input umum.
+Pengecekan berbasis tipe objek ini juga jauh lebih aman dibandingkan membandingkan teks error.message yang rentan rusak jika redaksi pesan diubah.
+
+2. Blok finally tetap dieksekusi meskipun terjadi kesalahan dan re-throw di blok catch karena JavaScript menjamin proses pembersihan sumber daya (guaranteed cleanup) 
+dengan menunda pelemparan ulang error ke call stack di atasnya sampai seluruh perintah di dalam finally selesai dijalankan.
+Mekanisme ini memastikan koneksi soket selalu ditutup dan memori selalu dirilis baik saat pengiriman berhasil maupun gagal. 
+Saat melakukan re-throw, kita wajib memakai throw error; dan dilarang menggunakan throw new Error(...) agar jejak pelacakan kesalahan (stack trace) asli serta tipe kelas error-nya tetap terjaga,
+sehingga sumber masalah di fungsi kirimDataServer tidak tertutupi oleh stack trace baru yang menunjuk ke baris blok catch. 
